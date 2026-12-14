@@ -294,6 +294,32 @@ bool SDInterface::read_safezen_file_to_settings(LocalStorage& settings) {
   return read_safezen_file_latest(settings, safecast_txt);
 }
 
+void SDInterface::read_missing_simplemap_email(LocalStorage& settings) {
+  if (strlen(settings.get_simplemap_email()) || !ready()
+      || has_safezen_content(settings.get_device_id()) != e_sd_config_status_ok) {
+    return;
+  }
+  File file = SD.open(SETUP_FILENAME, FILE_READ);
+  if (!file) {
+    return;
+  }
+  const char* key = SD_CONFIG_FIELD_SIMPLEMAP_EMAIL "=";
+  while (file.available()) {
+    String line = file.readStringUntil('\n');
+    line.trim();
+    if (line.startsWith(key)) {
+      String email = line.substring(strlen(key));
+      if (email.length() && email.length() < SIMPLEMAP_EMAIL_MAX) {
+        settings.set_simplemap_email(email.c_str(), false);
+        M5_LOGD("Loaded missing simplemap_email from SD");
+      }
+      break;
+    }
+  }
+  file.close();
+  _last_read = millis();
+}
+
 bool SDInterface::read_safezen_file_latest(LocalStorage& settings, File& file) {
   // Device settings
   char access_point_password[CONFIG_VAL_MAX] = "";
@@ -317,7 +343,7 @@ bool SDInterface::read_safezen_file_latest(LocalStorage& settings, File& file) {
   char wifi_password2[CONFIG_LONG_VAL_MAX] = "";
   uint8_t wifi_profile_active = 1;
   char api_key[CONFIG_VAL_MAX] = "";
-  char simplemap_email[CONFIG_VAL_MAX] = "";
+  char simplemap_email[SIMPLEMAP_EMAIL_MAX] = "";
   char user_name[CONFIG_VAL_MAX] = "";
 
   // Location settings
@@ -347,7 +373,8 @@ bool SDInterface::read_safezen_file_latest(LocalStorage& settings, File& file) {
       }
     }
     else if (line.startsWith(SD_CONFIG_FIELD_SIMPLEMAP_EMAIL)) {
-      if (_device_id && line.length() - strlen(SD_CONFIG_FIELD_SIMPLEMAP_EMAIL) < CONFIG_VAL_MAX && sscanf(line.c_str(), sd_config_simplemap_email_f, simplemap_email)) {
+      line.trim();  // drop the CR of Windows line endings before the length check
+      if (_device_id && line.length() - strlen(SD_CONFIG_FIELD_SIMPLEMAP_EMAIL "=") < SIMPLEMAP_EMAIL_MAX && sscanf(line.c_str(), sd_config_simplemap_email_f, simplemap_email) == 1) {
         settings.set_simplemap_email(simplemap_email, true);
         M5_LOGD("Loaded from SD: simplemap_email=%s", simplemap_email);
       }

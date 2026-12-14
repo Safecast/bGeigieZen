@@ -37,6 +37,7 @@ void BootScreen::enter_screen(Controller& controller) {
 }
 
 void BootScreen::leave_screen(Controller& controller) {
+  controller.load_missing_simplemap_email();
 }
 
 void BootScreen::render(const worker_map_t& workers, const handler_map_t& handlers, bool force) {

@@ -47,6 +47,11 @@ class Controller : public Aggregator, public Worker<DeviceState> {
   bool load_sd_config();
 
   /**
+   * Take the simplemap email from SD if none is stored yet
+   */
+  void load_missing_simplemap_email();
+
+  /**
    * Writes device settings onto SD
    *
    */

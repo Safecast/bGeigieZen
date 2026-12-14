@@ -92,6 +92,10 @@ bool Controller::load_sd_config() {
   return SDInterface::i().read_safezen_file_to_settings(_settings);
 }
 
+void Controller::load_missing_simplemap_email() {
+  SDInterface::i().read_missing_simplemap_email(_settings);
+}
+
 bool Controller::write_sd_config() {
   return SDInterface::i().write_safezen_file_from_settings(_settings);
 }

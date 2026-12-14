@@ -434,7 +434,8 @@ void LocalStorage::set_wifi_password(const char* wifi_password, bool force) {
 }
 
 void LocalStorage::set_simplemap_email(const char* email, bool force) {
-  if(force || (email != nullptr && strlen(email) < CONFIG_VAL_MAX)) {
+  // force does not skip the length check: a longer value would overflow the buffer
+  if(email != nullptr && strlen(email) < SIMPLEMAP_EMAIL_MAX) {
     if(_memory.begin(memory_name)) {
       strcpy(_simplemap_email, email);
       _memory.putString(key_simplemap_email, _simplemap_email);
@@ -588,7 +589,7 @@ bool LocalStorage::activate(bool) {
   if(_memory.getString(key_api_key, _api_key, CONFIG_VAL_MAX) == 0) {
     strcpy(_api_key, D_API_KEY);
   }
-  if(_memory.getString(key_simplemap_email, _simplemap_email, CONFIG_VAL_MAX) == 0) {
+  if(_memory.getString(key_simplemap_email, _simplemap_email, SIMPLEMAP_EMAIL_MAX) == 0) {
     strcpy(_simplemap_email, "");
   }
   _fixed_longitude = _memory.getDouble(key_fixed_longitude, D_FIXED_LONGITUDE);

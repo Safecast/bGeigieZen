@@ -7,6 +7,7 @@
 
 #define CONFIG_VAL_MAX 32
 #define CONFIG_LONG_VAL_MAX 64
+#define SIMPLEMAP_EMAIL_MAX 64
 
 /**
  * Configurations for the ESP32, stored in the flash memory
@@ -140,7 +141,7 @@ class LocalStorage : public ProcessWorker<bool> {
   uint8_t _wifi_profile_active; // 1 or 2
 
   char _api_key[CONFIG_VAL_MAX];
-  char _simplemap_email[CONFIG_VAL_MAX];
+  char _simplemap_email[SIMPLEMAP_EMAIL_MAX];
 
   // Location settings
   double _fixed_longitude;

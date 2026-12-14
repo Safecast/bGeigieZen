@@ -101,9 +101,9 @@ int8_t RtTripHandler::handle_produced_work(const worker_map_t& workers) {
  * One line per result in /rt-drive/uploads.log:
  * 2026-11-04T14:11:02Z api 2026-11-04_1403.log http=201 id=74020
  */
-void RtTripHandler::write_upload_log(const char* service, const char* name, int code, const char* id) {
+void RtTripHandler::write_upload_log(const char* service, const char* name, int code, const char* id, const char* note) {
   char line[160];
-  snprintf(line, sizeof(line), "%s %s %s http=%d%s%s", _timestamp, service, name, code, id[0] ? " id=" : "", id);
+  snprintf(line, sizeof(line), "%s %s %s http=%d%s%s%s", _timestamp, service, name, code, id[0] ? " id=" : "", id, note);
   SDInterface::i().log_println(RT_DRIVE_UPLOAD_LOG, line);
 }
 
@@ -194,7 +194,8 @@ int8_t RtTripHandler::handle_async() {
     snprintf(key, sizeof(key), "%s %d", _task_path, code);
     if (strcmp(key, _last_failed) != 0) {
       strcpy(_last_failed, key);
-      write_upload_log(service, _task_name, code, "");
+      const bool no_email = _task_simplemap && !strlen(_config.get_simplemap_email());
+      write_upload_log(service, _task_name, code, "", no_email ? " no simplemap email set" : "");
     }
     _stage_failed_at[_task_stage] = millis() ? millis() : 1;
     snprintf(_stage_failed_name[_task_stage], sizeof(_stage_failed_name[0]), "%s", _task_name);

@@ -135,6 +135,11 @@ class SDInterface {
    */
   bool write_safezen_file_from_settings(const LocalStorage& settings, bool full = false);
 
+  /**
+   * If no simplemap email is stored yet, take it from SAFEZEN.txt (only when the file is for this device)
+   */
+  void read_missing_simplemap_email(LocalStorage& settings);
+
  private:
   SDInterface();
 

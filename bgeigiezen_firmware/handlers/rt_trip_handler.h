@@ -47,7 +47,7 @@ class RtTripHandler : public Handler {
   /** True when the roaming/home condition has been stable for RT_TRIP_DEBOUNCE_MS */
   bool track_roaming(const DataLine& data);
   int8_t try_upload();
-  void write_upload_log(const char* service, const char* name, int code, const char* id);
+  void write_upload_log(const char* service, const char* name, int code, const char* id, const char* note = "");
 
   char _task_path[LOG_FILENAME_SIZE] = "";  // upload task input
   char _task_name[64] = "";
